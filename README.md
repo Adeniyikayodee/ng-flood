@@ -21,7 +21,7 @@ Every place gets one of four answers.
 | Answer | What it means |
 | --- | --- |
 | `FORECAST` | A flood map covers this place. |
-| `WATCH` | A river station nearby is rising, but there is no map to check this exact place. |
+| `WATCH` | A station on this river is forecast to run high, but no flood map covers this place. |
 | `NONE` | The stations on this river are calm, and no flood map covers this place. |
 | `UNKNOWN` | There is not enough fresh, trusted data to say. |
 
@@ -114,8 +114,8 @@ uvx ng-flood --fetch today.json.gz
 uvx ng-flood --sites households.csv --snapshot today.json.gz
 ```
 
-Freshness is judged at the time you run it, so an old download gives
-`UNKNOWN`, never a false all-clear.
+Freshness is judged at the time you run it. Flash floods are forecast a day
+ahead, so a calm download more than 24 hours old gives `UNKNOWN`, not `NONE`.
 
 ## Check a past answer
 
@@ -129,8 +129,10 @@ uvx ng-flood 7.8023 6.7333 --snapshot today.json.gz --at 2026-10-04T12:00:00+00:
 
 `--evidence kml/` also saves every flood map that covered a place.
 
-Google only serves today's forecast. So this repository saves one download a
-day on its `archive` branch, to check answers against the floods that follow.
+Google's public archive of past forecasts has no flood maps. So once the
+`GOOGLE_FLOOD_API_KEY` secret is set, this repository saves one download a day
+on an `archive` branch, to check answers against the floods that follow. No
+days are saved yet.
 
 ## How an answer is made
 
@@ -157,11 +159,13 @@ Then:
 - Inside a flood map: `FORECAST`.
 - Inside the wider area where Google sends phone alerts, but not a map:
   `WATCH`.
-- A rising gauge on the river with no map: `WATCH`.
-- A fresh, calm, verified gauge on the river, and every map read: `NONE`.
+- A raised gauge on the river, when no map covers the place: `WATCH`. A map
+  covers only the stretch near its gauge.
+- A fresh, verified gauge on the river, no raised gauge, and every map read:
+  `NONE`.
 - Anything else: `UNKNOWN`.
 
-A forecast older than 48 hours is stale. Google marks some gauges as not yet
+A river forecast older than 48 hours is stale. Google marks some gauges as not yet
 checked against real measurements. Those can raise an alarm, but never give
 `NONE`. The 150 km, 48 hour and basin rules are a first guess, to be tested
 against real floods.

@@ -10,12 +10,19 @@ stay dry? How much warning did it give? And how often did it have to say
 
 ## The data
 
-**What ng-flood said.** Google only serves today's forecast, so we save one
-download a day on the `archive` branch. Any past answer can be replayed:
+**What ng-flood said.** Google's public archive of past forecasts has no
+flood maps, so one download a day will be saved on the `archive` branch once
+the API key is set. Any saved answer can be replayed:
 
 ```sh
 ng-flood --sites lgas.csv --snapshot 2027/09/14.json.gz --at 2027-09-14T07:17:00+00:00 --by lga
 ```
+
+**What Google forecast before that.** Google's public
+[GRRR archive](https://developers.google.com/flood-forecasting) holds its new
+model's river flows, forecast up to 10 days ahead, from 2016 to October 2026.
+It has no flood maps, so it can test `WATCH` but not `FORECAST`.
+`research/signals.py` reads it.
 
 **What happened.** For each flood season:
 
