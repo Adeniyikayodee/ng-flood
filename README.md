@@ -27,17 +27,25 @@ Every place gets one of four answers.
 
 When ng-flood is not sure, it says `UNKNOWN`. It never guesses `NONE`.
 
-`NONE` does not mean safe. In a test in Kogi and Adamawa, river warnings missed
-7 in 10 flood weeks. It means Google forecasts no river or flash flood
+`NONE` does not mean safe. In tests in 13 Niger and Benue states, river warnings
+missed more than 7 in 10 flood weeks. It means Google forecasts no river or flash flood
 here right now. Rain flooding in towns, the sea, and dam failures are not part
 of the forecast.
 
 ### How far to trust it
 
-The `WATCH` rule was tested in 19 riverside LGAs in Kogi and Adamawa, on past
-forecasts from 2023 to October 2026. Of 76 warnings that could be checked, 53
-came true. It has not been tested in other states. Each `WATCH` and `NONE`
-says this in `track_record`. The method and its weak points are in
+The `WATCH` rule was tested in 101 riverside LGAs, on past forecasts from 2023
+to October 2026. This is how many warnings that could be checked came true:
+
+| States | Came true |
+| --- | --- |
+| Kogi, Adamawa | 53 of 76 |
+| Anambra, Bayelsa, Benue, Delta, Kwara, Nasarawa, Niger, Taraba | 124 of 315 |
+| Kebbi | 20 of 51, no better than a calendar |
+| Edo, Rivers | too few to say |
+
+It has not been tested in other states. Each `WATCH` and `NONE` says this in
+`track_record`. The method and its weak points are in
 [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md).
 
 ## Try it
@@ -255,7 +263,7 @@ communities in Nigeria. This project asks one question: can a global flood
 forecast become a warning a local responder can act on, place by place?
 
 It is research software. Only the `WATCH` rule has been tested against real
-floods, in two states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how they will be.
+floods, in 13 states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how they will be.
 Findings, issues and field data are welcome.
 
 ## Credits
