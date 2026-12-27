@@ -30,6 +30,12 @@ It has no flood maps, so it can test `WATCH` but not `FORECAST`.
 - Flood extents mapped from satellite radar (Copernicus EMS, UNOSAT).
 - Impact data on [HDX](https://data.humdata.org/group/nga).
 
+The pilot in Kogi and Adamawa uses two sources so far:
+[Groundsource](https://zenodo.org/records/24553440), floods found in news reports, and
+Copernicus Global Flood Monitoring, floods seen by radar. `research/labels.py` marks each
+LGA and week as flooded, probable, dry or unknown. A week nobody saw is unknown, never dry.
+Rules are set on 2016 to 2022. The seasons from 2023 are kept for one final test.
+
 **What we must beat.** NIHSA's Annual Flood Outlook names the LGAs at high risk
 each year. If ng-flood does no better than that list, it adds nothing.
 
