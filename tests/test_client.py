@@ -220,6 +220,11 @@ def test_an_elevated_gauge_whose_map_misses_the_point_is_a_watch() -> None:
     assert ok(run(server([STATUS]))).watch is None
 
 
+def test_an_unrated_gauge_is_noted() -> None:
+    found = ok(run(server([DRY, DRY | {"gaugeId": "g2", "severity": "UNKNOWN"}])))
+    assert (found.verdict, found.notes) == ("NONE", ("1 unrated gauge not counted",))
+
+
 def test_an_unreadable_status_is_a_gap() -> None:
     found = ok(run(server([DRY, {"gaugeId": "no-location"}])))
     assert found.verdict == "UNKNOWN"

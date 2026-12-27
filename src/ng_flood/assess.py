@@ -112,7 +112,7 @@ class Assessment:
     watch: Watch | None = None
     nearest_gauge_km: float | None = None
     notes: tuple[str, ...] = ()
-    """What did not change the verdict: gaps too far away, and unverified gauges."""
+    """What did not change the verdict: gaps too far away, and unverified or unrated gauges."""
     areas: Mapping[str, str | None] = field(default_factory=dict)
     """Every forecast area that holds the point, by id, with the SHA-256 of its KML."""
     snapshot: str | None = None
@@ -225,6 +225,7 @@ def assess(
     worst = min(hits, key=_rank, default=None)
     known = sorted(km(s) for s in close if s.severity in _KNOWN and s.verified)
     unverified = sum(s.severity in _KNOWN and not s.verified for s in close)
+    unrated = sum(s.severity not in _KNOWN for s in close)
     alerts = {s.gauge_id: pid for s in selection.statuses if (pid := _alert(s)) and inside(pid)}
     mapped = {hit.gauge_id for hit in hits}
     raised = [s for s in close if s.severity in _SEVERITIES]
@@ -265,6 +266,7 @@ def assess(
             *some(far_stale, "stale forecast", beyond),
             *some(far, "forecast area", f"unavailable {beyond}"),
             *some(unverified, "unverified gauge", "not counted"),
+            *some(unrated, "unrated gauge", "not counted"),
         ),
         areas={pid: (digests or {}).get(pid) for pid in selection.polygon_ids if inside(pid)},
     )
