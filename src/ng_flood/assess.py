@@ -35,17 +35,29 @@ NOTICE = (
     "follow NEMA and NIHSA. Postcode: NIPOST."
 )
 
-TESTED = ("Adamawa", "Kogi")
 TESTED_M3S = 1000
-"""States and smallest 2-year flood the WATCH rule was tested on. See docs/validation.md."""
+"""Smallest 2-year flood of the rivers the WATCH rule was tested on."""
+UNTESTED = "This kind of warning has not been tested here."
+PILOT = "In a test in Kogi and Adamawa, 53 of 76 such warnings that could be checked came true."
+WIDER = (
+    "In a test in 8 Niger and Benue states, 124 of 315 such warnings that could be checked "
+    "came true."
+)
+FEW = "Too few such warnings could be checked here to say how often they come true."
 RECORD = {
-    "WATCH": "In a test in Kogi and Adamawa, 53 of 76 such warnings that could be checked "
-    "came true.",
-    "UNTESTED": "This kind of warning has not been tested here.",
-    "NONE": "No warning is not an all-clear. In a test in Kogi and Adamawa, river warnings "
-    "missed 7 in 10 flood weeks.",
+    **dict.fromkeys(("Adamawa", "Kogi"), PILOT),
+    **dict.fromkeys(
+        ("Anambra", "Bayelsa", "Benue", "Delta", "Kwara", "Nasarawa", "Niger", "Taraba"), WIDER
+    ),
+    **dict.fromkeys(("Edo", "Rivers"), FEW),
+    "Kebbi": "In a test in Kebbi, such warnings did no better than a calendar.",
 }
-"""How warnings did from 2023 to October 2026, forecast 3 days ahead."""
+"""How a WATCH did in each tested state from 2023 to October 2026, forecast 3 days ahead. See
+docs/validation.md."""
+MISSED = (
+    "No warning is not an all-clear. In tests in 13 Niger and Benue states, river warnings "
+    "missed more than 7 in 10 flood weeks."
+)
 
 Polygons = Mapping[str, tuple[Polygon, ...] | None]
 
@@ -157,14 +169,10 @@ class Assessment:
         """How answers like this one did when tested."""
         if self.verdict == "WATCH":
             tested = (
-                self.watch
-                and self.watch.main
-                and self.river
-                and self.river.flood_m3s >= TESTED_M3S
-                and self.state in TESTED
+                self.watch and self.watch.main and self.river and self.river.flood_m3s >= TESTED_M3S
             )
-            return RECORD["WATCH" if tested else "UNTESTED"]
-        return RECORD["NONE"] if self.verdict == "NONE" else None
+            return RECORD.get(self.state or "", UNTESTED) if tested else UNTESTED
+        return MISSED if self.verdict == "NONE" else None
 
     def as_dict(self) -> dict[str, Any]:
         """A JSON-ready record of the verdict and the evidence behind it."""
