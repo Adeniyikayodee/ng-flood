@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 
 import httpx
 import pytest
-from test_client import LAT, LNG, NOW, STATUS, Handler, server
+from test_client import DRY, LAT, LNG, NOW, STATUS, Handler, server
 
 from ng_flood import Assessment, Client
 from ng_flood.snapshot import Snapshot
@@ -73,3 +74,18 @@ def test_a_snapshot_with_a_bad_page_fails_the_batch() -> None:
     snapshot = Snapshot(NOW, {"NG": [{"floodStatuses": "x"}]}, [])
     with client(never) as offline:
         assert str(offline.assess_many([(LAT, LNG)], NOW, snapshot)).startswith("the snapshot")
+
+
+def test_an_old_snapshot_says_nothing_of_flash_floods() -> None:
+    with client(server([DRY])) as online:
+        snapshot = online.fetch(NOW, whole=True)
+    assert isinstance(snapshot, Snapshot)
+    for hours, verdict, gaps in (
+        (24, "NONE", ()),
+        (25, "UNKNOWN", ("flash floods not covered: forecasts are 25 h old",)),
+    ):
+        with client(never) as offline:
+            found = offline.assess_many([(LAT, LNG)], NOW + timedelta(hours=hours), snapshot)
+        assert isinstance(found, list)
+        assert isinstance(found[0], Assessment)
+        assert (found[0].verdict, found[0].gaps) == (verdict, gaps)
