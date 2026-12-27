@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import threading
 import time
 from collections.abc import Callable
@@ -223,6 +224,18 @@ def test_an_elevated_gauge_whose_map_misses_the_point_is_a_watch() -> None:
 def test_an_unrated_gauge_is_noted() -> None:
     found = ok(run(server([DRY, DRY | {"gaugeId": "g2", "severity": "UNKNOWN"}])))
     assert (found.verdict, found.notes) == ("NONE", ("1 unrated gauge not counted",))
+
+
+def test_unverified_gauges_are_asked_for() -> None:
+    asked: list[Any] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if "floodStatus" in request.url.path:
+            asked.append(json.loads(request.content)["includeNonQualityVerified"])
+        return server([DRY])(request)
+
+    ok(run(handle))
+    assert asked == [True] * len(google.REGIONS)
 
 
 def test_an_unreadable_status_is_a_gap() -> None:

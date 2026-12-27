@@ -100,7 +100,8 @@ class Client:
         fetched = now or datetime.now(UTC)
         statuses: dict[str, list[Any] | str] = {}
         for region in google.REGIONS:
-            pages = self._pages(google.STATUS_PATH, {"regionCode": region}, google.statuses)
+            body = {"regionCode": region, "includeNonQualityVerified": True}
+            pages = self._pages(google.STATUS_PATH, body, google.statuses)
             if isinstance(pages, Failure) and region == google.REGIONS[0]:
                 return pages
             statuses[region] = str(pages) if isinstance(pages, Failure) else pages
