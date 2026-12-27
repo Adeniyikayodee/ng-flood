@@ -56,6 +56,24 @@ For every archived day and every LGA:
 
 Then we do the same for the NIHSA outlook and compare.
 
+## The pilot's pass mark
+
+Set before any score was seen. It covers LGAs within 5 km of a river whose 2-year flood is
+at least 1,000 m³/s.
+
+- **Warned:** the forecast issued 3 days ahead puts a gauge over its 2-year flood on any day
+  of the week.
+- **Which gauges:** any gauge linked to the LGA, only its main river, or any linked gauge on
+  a river of at least 100, 300 or 1,000 m³/s.
+- **Flood weeks:** flooded or probable. **False alarms:** the share of warned weeks that were
+  dry, leaving out unknown weeks.
+- **Rival:** a calendar that warns in as many LGA-weeks, in the weeks of the year that flooded
+  most in other seasons.
+
+The rule that beats the calendar by most on 2016 to 2022 is tested once on 2023 onwards. It
+passes if it catches at least 10 points more flood weeks than the calendar, with a lower false
+alarm share. If not, the feature does not ship.
+
 ## The rules to tune
 
 Each rule changes the answers. We replay the archive with each one changed and
