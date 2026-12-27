@@ -8,12 +8,13 @@ uv run research/score.py              # every rule on 2016 to 2022
 uv run research/score.py --test RULE  # one rule, once, on 2023 onwards
 """
 
+import os
 import sys
 from pathlib import Path
 
 import pandas as pd
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(os.environ.get("NG_FLOOD_DATA", Path(__file__).parent / "data"))
 LEAD = 3
 RIVER = 1000
 """Smallest 2-year flood, in m3/s, of the main river of an LGA that is scored."""
@@ -63,6 +64,7 @@ def compare(seasons: pd.DataFrame, rule: str) -> dict[str, float]:
     rival_caught, rival_false = measure(seasons, calendar(seasons, warn.sum()))
     return {
         "warned": 100 * warn.mean(),
+        "checked": warn[seasons.flood | seasons.dry].sum(),
         "caught": caught,
         "calendar caught": rival_caught,
         "gain": caught - rival_caught,
@@ -77,4 +79,10 @@ if sys.argv[1:2] == ["--test"]:
 else:
     seasons, rules = tune, list(RULES)
 print(len(seasons), "LGA-weeks,", seasons.flood.sum(), "flood,", seasons.dry.sum(), "dry")
-print(pd.DataFrame({rule: compare(seasons, rule) for rule in rules}).T.round(1).to_string())
+views = {rule: (seasons, rule) for rule in rules}
+if len(rules) == 1:
+    for year in seasons.year.unique():
+        views[f"without {year}"] = seasons[seasons.year != year], rules[0]
+    for state, group in seasons.groupby("state"):
+        views[state] = group, rules[0]
+print(pd.DataFrame({name: compare(*view) for name, view in views.items()}).T.round(1).to_string())
