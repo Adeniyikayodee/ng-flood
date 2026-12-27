@@ -10,7 +10,8 @@ radar pass from June to November, from Copernicus Global Flood Monitoring (Senti
 
     uv run research/satellite.py Kogi Adamawa
 
-Radar cannot judge towns, dense trees or steep land, so `clear_km2` leaves them out.
+Radar cannot judge towns, dense trees or steep land, so `clear_km2` leaves them out. A map
+with no mask of such land judges nothing. Each month is saved, so a stopped run resumes.
 """
 
 import os
@@ -71,7 +72,8 @@ def tally(item: dict) -> pd.DataFrame | None:
     seen = (flood != NO_DATA) & (zone > 0)
     if not seen.any():
         return None
-    clear = seen & (read(item["assets"]["exclusion_mask"]["href"])[0] == 0)
+    mask = item["assets"].get("exclusion_mask")
+    clear = seen & (read(mask["href"])[0] == 0) if mask else np.zeros_like(seen)
     km2 = (item["properties"]["gsd"] * STEP / 1000) ** 2
     count = lambda mask: np.bincount(zone[mask], minlength=len(areas) + 1)[1:] * km2  # noqa: E731
     frame = pd.DataFrame(
@@ -86,13 +88,20 @@ def tally(item: dict) -> pd.DataFrame | None:
     return frame[frame.seen_km2 > 0]
 
 
-with ThreadPoolExecutor(6) as pool:
-    items = [item for month in pool.map(passes, MONTHS) for item in month]
-print(len(items), "maps", flush=True)
+PARTS = DATA / "satellite" / "-".join(sys.argv[1:])
+PARTS.mkdir(parents=True, exist_ok=True)
 with ThreadPoolExecutor(16) as pool:
-    table = pd.concat(pool.map(tally, items))
+    for month in MONTHS:
+        if (part := PARTS / f"{month}.parquet").exists():
+            continue
+        items = passes(month)
+        tables = [table for table in pool.map(tally, items) if table is not None]
+        if tables:
+            pd.concat(tables).to_parquet(part, index=False)
+        bare = sum("exclusion_mask" not in item["assets"] for item in items)
+        print(month, len(items), "maps,", bare, "with no mask", flush=True)
+table = pd.concat(map(pd.read_parquet, sorted(PARTS.glob("*.parquet"))))
 table = table.groupby(["pcode", "date"], as_index=False).sum()
 table["date"] = pd.to_datetime(table.date)
-DATA.mkdir(exist_ok=True)
 table.to_parquet(DATA / "satellite.parquet", index=False)
 print(len(table), "LGA passes")
