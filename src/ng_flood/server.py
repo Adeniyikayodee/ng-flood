@@ -30,9 +30,9 @@ REUSE_S = 600.0
 INSTRUCTIONS = (
     "Checks a coordinate in Nigeria against Google's flood forecasts. A verdict of NONE "
     "means nothing is forecast now, not that the place is safe. WATCH means a gauge on "
-    "the river is elevated but no map holds the point. UNKNOWN means the data was missing or "
+    "the main river is elevated but no map holds the point. UNKNOWN means the data was missing or "
     "stale. Only river and flash floods are forecast, not town rain, the sea or dam failures. "
-    "Always pass on the notice."
+    "Always pass on the notice and the track record."
 )
 
 

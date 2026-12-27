@@ -237,6 +237,20 @@ def test_only_the_main_river_raises_a_watch(rivers: dict[str, River]) -> None:
     assert ok(run(server([calm, DRY]))).verdict == "NONE"
 
 
+def test_a_track_record_is_claimed_only_where_it_was_tested(rivers: dict[str, River]) -> None:
+    raised = STATUS | {"inundationMapSet": {}, "gaugeId": "main"}
+    untested = "This kind of warning has not been tested here."
+    assert ok(run(server([raised]))).track_record == untested
+    rivers["NG023012"] = River("main", 900)
+    assert ok(run(server([raised]))).track_record == untested
+    rivers["NG023012"] = River("main", 36_000)
+    found = ok(run(server([raised])))
+    assert "53 of 76" in str(found.as_dict()["track_record"])
+    assert "Record:   In a test" in render(found)
+    assert "not an all-clear" in str(ok(run(server([DRY]))).track_record)
+    assert ok(run(server([STATUS]))).track_record is None
+
+
 def test_an_unrated_gauge_is_noted() -> None:
     found = ok(run(server([DRY, DRY | {"gaugeId": "g2", "severity": "UNKNOWN"}])))
     assert (found.verdict, found.notes) == ("NONE", ("1 unrated gauge not counted",))

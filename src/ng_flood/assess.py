@@ -35,6 +35,18 @@ NOTICE = (
     "follow NEMA and NIHSA. Postcode: NIPOST."
 )
 
+TESTED = ("Adamawa", "Kogi")
+TESTED_M3S = 1000
+"""States and smallest 2-year flood the WATCH rule was tested on. See docs/validation.md."""
+RECORD = {
+    "WATCH": "In a test in Kogi and Adamawa, 53 of 76 such warnings that could be checked "
+    "came true.",
+    "UNTESTED": "This kind of warning has not been tested here.",
+    "NONE": "No warning is not an all-clear. In a test in Kogi and Adamawa, river warnings "
+    "missed 7 in 10 flood weeks.",
+}
+"""How warnings did from 2023 to October 2026, forecast 3 days ahead."""
+
 Polygons = Mapping[str, tuple[Polygon, ...] | None]
 
 
@@ -140,10 +152,29 @@ class Assessment:
             return None
         return max(0.0, round((self.riverine.starts - self.checked).total_seconds() / 3600, 1))
 
+    @property
+    def track_record(self) -> str | None:
+        """How answers like this one did when tested."""
+        if self.verdict == "WATCH":
+            tested = (
+                self.watch
+                and self.watch.main
+                and self.river
+                and self.river.flood_m3s >= TESTED_M3S
+                and self.state in TESTED
+            )
+            return RECORD["WATCH" if tested else "UNTESTED"]
+        return RECORD["NONE"] if self.verdict == "NONE" else None
+
     def as_dict(self) -> dict[str, Any]:
         """A JSON-ready record of the verdict and the evidence behind it."""
         data: dict[str, Any] = json.loads(json.dumps(asdict(self), default=datetime.isoformat))
-        return data | {"verdict": self.verdict, "lead_hours": self.lead_hours} | judged()
+        found = {
+            "verdict": self.verdict,
+            "lead_hours": self.lead_hours,
+            "track_record": self.track_record,
+        }
+        return data | found | judged()
 
 
 def judged() -> dict[str, Any]:
@@ -158,7 +189,12 @@ def judged() -> dict[str, Any]:
     }
 
 
-FIELDS = frozenset(Assessment.__dataclass_fields__) | {"verdict", "lead_hours", *judged()}
+FIELDS = frozenset(Assessment.__dataclass_fields__) | {
+    "verdict",
+    "lead_hours",
+    "track_record",
+    *judged(),
+}
 """Every key of a record."""
 
 
