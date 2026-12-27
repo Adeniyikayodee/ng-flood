@@ -346,6 +346,7 @@ def render(a: Assessment) -> str:
             if (w := a.watch)
             else []
         ),
+        *([f"Record:   {a.track_record}"] if a.track_record else []),
         *(f"Gap:      {gap}" for gap in a.gaps),
         *(f"Note:     {note}" for note in a.notes),
         "Covers:   river and flash floods, not town rain, the sea or dam failures",
