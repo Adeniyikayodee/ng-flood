@@ -22,7 +22,7 @@ from ng_postcode.client import Client as Nipost
 
 from . import google
 from .areas import Areas, Lga, lgas
-from .assess import Assessment, area_ids, assess, select
+from .assess import FLASH_STALE, Assessment, area_ids, assess, select
 from .basins import Basins, bundled
 from .geometry import Polygon, contains, parse_kml
 from .snapshot import Snapshot, read
@@ -145,6 +145,10 @@ class Client:
         if forecasts is None:
             return Failure("the snapshot holds a page Google would not send")
         now = now or datetime.now(UTC)
+        gaps, age = forecasts.gaps, now - source.fetched
+        if age > FLASH_STALE and isinstance(source.flashes, list):
+            hours = age.total_seconds() / 3600
+            gaps += (f"flash floods not covered: forecasts are {hours:.0f} h old",)
         digest = source.digest() if snapshot and snapshot.complete else None
         basins = self._basins or bundled()
         places = self._lgas or lgas()
@@ -166,7 +170,7 @@ class Client:
                     text = source.kml.get(pid) or ""
                     polygons[pid] = parse_kml(text)
                     digests[pid] = sha256(text.encode()).hexdigest()
-            result = assess(lat, lng, selection, polygons, forecasts.gaps, digests)
+            result = assess(lat, lng, selection, polygons, gaps, digests)
             lga = places.at(lat, lng)
             results[i] = replace(
                 result,

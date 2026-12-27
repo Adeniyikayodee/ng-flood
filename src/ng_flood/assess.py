@@ -22,6 +22,8 @@ from .google import Flash, Status
 RANGE_KM = 150.0
 """No gauge further away is read. Inundation maps reach tens of km from their gauge."""
 STALE = timedelta(hours=48)
+FLASH_STALE = timedelta(hours=24)
+"""Google forecasts flash floods up to a day ahead, so an older download misses today's."""
 _LEVELS = ("HIGH", "MEDIUM", "LOW")
 _SEVERITIES = ("EXTREME", "SEVERE", "ABOVE_NORMAL")
 _KNOWN = (*_SEVERITIES, "NO_FLOODING")
@@ -145,6 +147,7 @@ def judged() -> dict[str, Any]:
         "version": version("ng-flood"),
         "basins": SOURCE,
         "stale_hours": STALE.total_seconds() / 3600,
+        "flash_stale_hours": FLASH_STALE.total_seconds() / 3600,
         "hazards": list(HAZARDS),
         "notice": NOTICE,
     }
