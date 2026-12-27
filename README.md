@@ -263,7 +263,7 @@ communities in Nigeria. This project asks one question: can a global flood
 forecast become a warning a local responder can act on, place by place?
 
 It is research software. Only the `WATCH` rule has been tested against real
-floods, in 13 states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how they will be.
+floods, in 13 states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how.
 Findings, issues and field data are welcome.
 
 ## Credits
