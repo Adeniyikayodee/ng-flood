@@ -25,6 +25,7 @@ from .areas import Areas, Lga, lgas
 from .assess import FLASH_STALE, Assessment, area_ids, assess, select
 from .basins import Basins, bundled
 from .geometry import Polygon, contains, parse_kml
+from .rivers import rivers
 from .snapshot import Snapshot, read
 
 TIMEOUT = 10.0
@@ -170,8 +171,9 @@ class Client:
                     text = source.kml.get(pid) or ""
                     polygons[pid] = parse_kml(text)
                     digests[pid] = sha256(text.encode()).hexdigest()
-            result = assess(lat, lng, selection, polygons, gaps, digests)
             lga = places.at(lat, lng)
+            river = rivers().get(lga.pcode) if lga else None
+            result = assess(lat, lng, selection, polygons, gaps, digests, river)
             results[i] = replace(
                 result,
                 postcode=postcode,

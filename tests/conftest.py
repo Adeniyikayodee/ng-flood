@@ -5,6 +5,7 @@ import pytest
 from ng_flood.areas import Areas, Lga
 from ng_flood.basins import Basins
 from ng_flood.geometry import Polygon
+from ng_flood.rivers import River
 
 
 def box(west: float, south: float, east: float, north: float) -> tuple[Polygon, ...]:
@@ -23,6 +24,14 @@ def lgas(monkeypatch: pytest.MonkeyPatch) -> None:
     """One LGA around the test site."""
     fake = Areas([(Lga("Kogi", "Lokoja", "NG023012"), box(6.5, 7.5, 7.5, 8.4))])
     monkeypatch.setattr("ng_flood.client.lgas", lambda: fake)
+
+
+@pytest.fixture(autouse=True)
+def rivers(monkeypatch: pytest.MonkeyPatch) -> dict[str, River]:
+    """No LGA has a main river until a test names one."""
+    fake: dict[str, River] = {}
+    monkeypatch.setattr("ng_flood.client.rivers", lambda: fake)
+    return fake
 
 
 @pytest.fixture(autouse=True)
