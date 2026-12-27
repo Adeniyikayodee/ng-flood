@@ -4,6 +4,7 @@ import json
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -247,6 +248,13 @@ def test_a_track_record_is_claimed_only_where_it_was_tested(rivers: dict[str, Ri
     found = ok(run(server([raised])))
     assert "53 of 76" in str(found.as_dict()["track_record"])
     assert "Record:   In a test" in render(found)
+    for state, record in (
+        ("Benue", "124 of 315"),
+        ("Kebbi", "no better than a calendar"),
+        ("Edo", "Too few"),
+        ("Lagos", "not been tested"),
+    ):
+        assert record in str(replace(found, state=state).track_record)
     assert "not an all-clear" in str(ok(run(server([DRY]))).track_record)
     assert ok(run(server([STATUS]))).track_record is None
 
