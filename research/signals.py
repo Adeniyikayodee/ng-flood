@@ -32,6 +32,8 @@ ROOT = "flood-forecasting/hydrologic_predictions/distributed_model_2026_11/"
 LEADS = range(1, 8)
 YEARS = (2.0, 5.0, 20.0)
 """Return periods, in years, that a flow is compared with."""
+SIZES = (100, 300, 1000)
+"""River sizes to compare: 2-year floods in m3/s."""
 KM = 1 / 111
 CHUNK = 128
 """Gauges in one chunk of the archive."""
@@ -126,6 +128,12 @@ def main(states: list[str]) -> None:
             frame["main_years"] = np.select(high, YEARS[::-1], 0.0)
         for i, years in enumerate(YEARS):
             frame[f"over_{years:g}"] = seen[i].ravel()
+        big = gauges.loc[cover, 2.0].to_numpy()
+        for size in SIZES:
+            frame[f"over_2_from_{size}"] = (
+                over[0, row[cover].to_numpy()[big >= size]].sum(0).ravel()
+            )
+        frame["main_size"] = gauges.at[main, 2.0] if main else np.nan
         frames.append(frame)
     DATA.mkdir(exist_ok=True)
     table = areas.drop(columns="shape").merge(pd.concat(frames), on="pcode")
