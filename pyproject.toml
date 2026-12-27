@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ng-flood"
-version = "0.3.0"
-description = "Google's flood forecast for a Nigerian coordinate, labelled with its NIPOST postcode area."
+version = "0.3.1"
+description = "Check Google's flood forecast for any place in Nigeria."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
