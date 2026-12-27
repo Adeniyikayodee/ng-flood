@@ -341,7 +341,7 @@ def render(a: Assessment) -> str:
         *(
             [
                 f"Watch:    gauge {w.gauge_id} is {w.severity} {w.km:g} km away and "
-                + ("its alert area holds the point" if w.alert_area else "has no map")
+                + ("its alert area holds the point" if w.alert_area else "no map holds the point")
             ]
             if (w := a.watch)
             else []

@@ -116,7 +116,7 @@ def test_an_alert_area_is_a_watch_not_a_forecast() -> None:
     assert found.areas == {"here": sha256(KML["here"].encode()).hexdigest()}
     assert "its alert area holds the point" in render(found)
     gone = ok(run(server([status], broken=("serializedPolygons/here",))))
-    assert (gone.verdict, gone.gaps) == ("UNKNOWN", ("1 forecast area unavailable",))
+    assert (gone.verdict, gone.gaps) == ("WATCH", ("1 forecast area unavailable",))
 
 
 def test_a_gauge_that_forecasts_no_flooding_has_no_area() -> None:
@@ -198,7 +198,7 @@ def test_a_gap_too_far_to_matter_is_only_a_note() -> None:
 
 def test_a_missing_polygon_is_a_gap_not_dry_land() -> None:
     found = ok(run(server([STATUS], broken=("serializedPolygons/here",))))
-    assert found.verdict == "UNKNOWN"
+    assert found.verdict == "WATCH"
     assert found.gaps == ("1 forecast area unavailable",)
 
 
@@ -206,9 +206,18 @@ def test_an_elevated_gauge_without_a_map_is_a_watch() -> None:
     found = ok(run(server([STATUS | {"inundationMapSet": {}}, DRY])))
     assert found.verdict == "WATCH"
     assert found.watch == Watch("g1", "SEVERE", 15.6, verified=True)
-    assert "g1 is SEVERE 15.6 km away and has no map" in render(found)
+    assert "g1 is SEVERE 15.6 km away and no map holds the point" in render(found)
     assert found.as_dict()["watch"]["severity"] == "SEVERE"
     assert ok(run(server([STATUS]), lat=9.5)).watch is None
+
+
+def test_an_elevated_gauge_whose_map_misses_the_point_is_a_watch() -> None:
+    maps = {"inundationMaps": [{"level": "HIGH", "serializedPolygonId": "far"}]}
+    found = ok(run(server([STATUS | {"inundationMapSet": maps}, DRY])))
+    assert (found.verdict, found.gaps) == ("WATCH", ())
+    assert found.watch == Watch("g1", "SEVERE", 15.6, verified=True)
+    assert "no map holds the point" in render(found)
+    assert ok(run(server([STATUS]))).watch is None
 
 
 def test_an_unreadable_status_is_a_gap() -> None:
@@ -421,7 +430,7 @@ def test_an_endpoint_that_keeps_failing_is_left_alone() -> None:
     ]
     assert 3 <= sum("reverse" in path for path in paths) <= 6
     last = ok(results[-1])
-    assert (last.verdict, last.gaps) == ("UNKNOWN", ("5 forecast areas unavailable",))
+    assert (last.verdict, last.gaps) == ("WATCH", ("5 forecast areas unavailable",))
     assert last.notes == ("postcode lookup stopped after 3 failures",)
 
 
