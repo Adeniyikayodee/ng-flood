@@ -17,6 +17,7 @@ from test_geometry import SQUARE, kml, polygon
 from ng_flood import Assessment, Client, Failure, Watch, google
 from ng_flood.basins import Basins
 from ng_flood.cli import render
+from ng_flood.rivers import River
 
 NOW = datetime(2026, 10, 4, 12, tzinfo=UTC)
 ISSUED = "2026-10-04T06:00:00Z"
@@ -219,6 +220,21 @@ def test_an_elevated_gauge_whose_map_misses_the_point_is_a_watch() -> None:
     assert found.watch == Watch("g1", "SEVERE", 15.6, verified=True)
     assert "no map holds the point" in render(found)
     assert ok(run(server([STATUS]))).watch is None
+
+
+def test_only_the_main_river_raises_a_watch(rivers: dict[str, River]) -> None:
+    rivers["NG023012"] = River("main", 36_000)
+    calm = DRY | {"gaugeId": "main"}
+    raised = STATUS | {"inundationMapSet": {}}
+    found = ok(run(server([calm, raised])))
+    assert (found.verdict, found.watch) == ("UNKNOWN", None)
+    assert found.gaps == ("1 raised gauge off the main river",)
+    found = ok(run(server([DRY, raised | {"gaugeId": "main"}])))
+    assert (found.verdict, found.gaps) == ("WATCH", ())
+    assert found.watch == Watch("main", "SEVERE", 15.6, verified=True, main=True)
+    for unread in ([], [calm | {"severity": "UNKNOWN"}]):
+        assert ok(run(server([*unread, raised]))).verdict == "WATCH"
+    assert ok(run(server([calm, DRY]))).verdict == "NONE"
 
 
 def test_an_unrated_gauge_is_noted() -> None:

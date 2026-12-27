@@ -18,6 +18,7 @@ from typing import Any
 from .basins import SOURCE
 from .geometry import Polygon, contains
 from .google import Flash, Status
+from .rivers import River
 
 RANGE_KM = 150.0
 """No gauge further away is read. Inundation maps reach tens of km from their gauge."""
@@ -89,6 +90,8 @@ class Watch:
     km: float
     alert_area: str | None = None
     verified: bool = False
+    main: bool = False
+    """The gauge is on the LGA's main river."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +114,8 @@ class Assessment:
     lga: str | None = None
     lga_pcode: str | None = None
     """OCHA's P-code for the LGA, to join with humanitarian data."""
+    river: River | None = None
+    """The LGA's main river, whose gauge alone can raise a WATCH when it is read."""
     watch: Watch | None = None
     nearest_gauge_km: float | None = None
     notes: tuple[str, ...] = ()
@@ -179,6 +184,7 @@ def assess(
     polygons: Polygons,
     gaps: tuple[str, ...] = (),
     digests: Mapping[str, str] | None = None,
+    river: River | None = None,
 ) -> Assessment:
     @cache
     def inside(pid: str | None) -> bool:
@@ -231,7 +237,17 @@ def assess(
     unrated = sum(s.severity not in _KNOWN for s in close)
     alerts = {s.gauge_id: pid for s in selection.statuses if (pid := _alert(s)) and inside(pid)}
     mapped = {hit.gauge_id for hit in hits}
-    raised = [s for s in close if s.severity in _SEVERITIES]
+    main = {
+        s
+        for s in selection.statuses
+        if river and s.gauge_id == river.gauge_id and s.severity in _KNOWN
+    }
+    raised = [s for s in main or close if s.severity in _SEVERITIES]
+    elsewhere = sum(
+        s.severity in _SEVERITIES and s.gauge_id not in mapped | alerts.keys()
+        for s in close
+        if main and s not in main
+    )
     risen = min(
         [
             s
@@ -252,6 +268,7 @@ def assess(
             *gaps,
             *some(stale, "stale forecast", "ignored"),
             *some(len(missing) - far, "forecast area", "unavailable"),
+            *some(elsewhere, "raised gauge", "off the main river"),
         ),
         watch=(
             Watch(
@@ -260,10 +277,12 @@ def assess(
                 round(km(risen), 1),
                 alerts.get(risen.gauge_id),
                 risen.verified,
+                risen in main,
             )
             if risen
             else None
         ),
+        river=river,
         nearest_gauge_km=round(known[0], 1) if known else None,
         notes=(
             *some(far_stale, "stale forecast", beyond),
