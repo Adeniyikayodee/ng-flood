@@ -105,6 +105,29 @@ If it passes, a state may quote the record only if at least 10 of its own warnin
 checked, and it beats the calendar there on both counts. If it fails, `WATCH` stays marked as
 untested outside Kogi and Adamawa, and the failure is reported.
 
+### Result, 2023 to October 2026
+
+| | Main river rule | Calendar |
+| --- | --- | --- |
+| Flood weeks caught, of 569 | 26% | 15% |
+| False alarms, where the outcome is known | 60% | 72% |
+| Lead with its best season left out | 9.7 points | |
+
+It passes, narrowly. The lead is 11 points, but resampling the LGAs puts it anywhere from 5 to
+17 (90% range). Of 375 warnings that could be checked, 149 came true: 4 in 10, against 7 in 10 in
+the pilot. It misses 3 flood weeks in 4.
+
+- **May quote the record:** Anambra, Bayelsa, Benue, Delta, Kwara, Nasarawa, Niger and Taraba.
+- **May not:** Kebbi, where the calendar did better, and Edo and Rivers, with under 10 checked
+  warnings.
+
+The labels are weaker here than in the pilot. On 2016 to 2022, radar showed a flood on 51% of
+passes near a news report and 9% of quiet ones, against 68% and 5%. Some LGAs are counted twice
+on one day; dropping every dry week that could rest on this leaves the lead at 11 points and false
+alarms at 60%.
+
+These seasons are now spent here too.
+
 ## The rules to tune
 
 Each rule changes the answers. We replay the archive with each one changed and
