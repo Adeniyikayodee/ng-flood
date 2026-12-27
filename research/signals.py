@@ -15,47 +15,26 @@ LGA, by issue day and lead time, from the public GRRR reforecast (2016 to Octobe
 The reforecast holds flows, not flood maps, so this can grade WATCH but never FORECAST.
 """
 
-import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from importlib.resources import files
-from pathlib import Path
 
 import gcsfs
 import numpy as np
 import pandas as pd
 import shapely
 import xarray as xr
+from common import DATA, lgas
 
 from ng_flood.assess import RANGE_KM
 from ng_flood.basins import bundled
-from ng_flood.geometry import scaled
 
 ROOT = "flood-forecasting/hydrologic_predictions/distributed_model_2026_11/"
-DATA = Path(__file__).parent / "data"
 LEADS = range(1, 8)
 YEARS = (2.0, 5.0, 20.0)
 """Return periods, in years, that a flow is compared with."""
 KM = 1 / 111
 CHUNK = 128
 """Gauges in one chunk of the archive."""
-
-
-def lgas(states: list[str]) -> pd.DataFrame:
-    data = json.loads(files("ng_flood").joinpath("areas.json").read_text(encoding="utf-8"))
-    rows = [
-        (
-            state,
-            name,
-            pcode,
-            shapely.union_all(
-                [shapely.make_valid(shapely.Polygon(scaled(r, data["scale"]))) for r in rings]
-            ),
-        )
-        for state, name, pcode, rings in data["lgas"]
-        if state in states
-    ]
-    return pd.DataFrame(rows, columns=["state", "lga", "pcode", "shape"])
 
 
 def link(areas: pd.DataFrame, gauges: pd.DataFrame) -> dict[str, tuple[str | None, list[str]]]:
