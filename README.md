@@ -1,56 +1,30 @@
 # ng-flood
 
-**See which places a flood will reach, before it gets there.**
+[![PyPI](https://img.shields.io/pypi/v/ng-flood)](https://pypi.org/project/ng-flood/)
+[![CI](https://github.com/Adeniyikayodee/ng-flood/actions/workflows/ci.yml/badge.svg)](https://github.com/Adeniyikayodee/ng-flood/actions/workflows/ci.yml)
+
+**Check Google's flood forecast for any place in Nigeria.**
 
 Google forecasts river floods in Nigeria days ahead. But those forecasts are
 drawn around river stations and map shapes, not around homes, wards and LGAs.
-ng-flood joins the two. Give it a place, or a list of thousands, and it tells
-you if a flood is forecast there, how soon, and how sure it can be.
+ng-flood joins the two. Give it one place, or a list of thousands. It tells you
+if a flood is forecast there, how soon, and how often such warnings came true.
 
-A research project by the
-[Geohazards Risk Mapping Initiative](https://www.georiskmap.org/about) (GRMI).
+> **This is research software, not an official warning.** Follow
+> [NEMA](https://nema.gov.ng) and [NIHSA](https://nihsa.gov.ng). No warning from
+> ng-flood does not mean a place is safe.
 
-![ng-flood checking one coordinate in Lokoja, then four households with one of each answer, then 240 households in Kogi rolled up by LGA](https://raw.githubusercontent.com/Adeniyikayodee/ng-flood/main/docs/demo.gif)
+![ng-flood run in a terminal on sample data: one place in Makurdi gets WATCH with its track record, four households get one of each answer, and 240 households in Kogi become one line for each LGA](https://raw.githubusercontent.com/Adeniyikayodee/ng-flood/main/docs/demo.gif)
 
-The recording runs the real program on a sample download.
+## Get started
 
-## The answer
+You need two things:
 
-Every place gets one of four answers.
+- [uv](https://docs.astral.sh/uv/), which runs ng-flood without installing it.
+- A Google Flood Forecasting API key. Google gives access through a
+  [waitlist](https://developers.google.com/flood-forecasting), so ask early.
 
-| Answer | What it means |
-| --- | --- |
-| `FORECAST` | A flood map covers this place. |
-| `WATCH` | The main river near this LGA is forecast to run high, but no flood map covers this place. |
-| `NONE` | The stations on this river are calm, and no flood map covers this place. |
-| `UNKNOWN` | There is not enough fresh, trusted data to say. |
-
-When ng-flood is not sure, it says `UNKNOWN`. It never guesses `NONE`.
-
-`NONE` does not mean safe. In tests in 13 Niger and Benue states, river warnings
-missed more than 7 in 10 flood weeks. It means Google forecasts no river or flash flood
-here right now. Rain flooding in towns, the sea, and dam failures are not part
-of the forecast.
-
-### How far to trust it
-
-The `WATCH` rule was tested in 101 riverside LGAs, on past forecasts from 2023
-to October 2026. This is how many warnings that could be checked came true:
-
-| States | Came true |
-| --- | --- |
-| Kogi, Adamawa | 53 of 76 |
-| Anambra, Bayelsa, Benue, Delta, Kwara, Nasarawa, Niger, Taraba | 124 of 315 |
-| Kebbi | 20 of 51, no better than a calendar |
-| Edo, Rivers | too few to say |
-
-It has not been tested in other states. Each `WATCH` and `NONE` says this in
-`track_record`. The method and its weak points are in
-[docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md).
-
-## Try it
-
-You need [uv](https://docs.astral.sh/uv/) and a Google key (see [Keys](#keys)).
+Check one place, latitude first:
 
 ```sh
 export GOOGLE_FLOOD_API_KEY=...
@@ -67,8 +41,45 @@ Lead:     48 h until the forecast window opens
 ...
 ```
 
-Coordinates go latitude first. Check the LGA line: if it names the wrong
-place, the numbers are probably swapped. Add `--json` for machine output.
+If the LGA line names the wrong place, the numbers are probably swapped. For
+machine output, add `--json`.
+
+## Read the answer
+
+Every place gets one of four answers.
+
+| Answer | What it means | What it doesn't mean |
+| --- | --- | --- |
+| `FORECAST` | A flood map, or Google's flash flood forecast, covers this place. | That the flood is certain. |
+| `WATCH` | The main river near this LGA is forecast to run high, but no flood map covers this place. | That water will reach this place. |
+| `NONE` | The gauges on this river are calm, and no flood map covers this place. | That this place is safe. |
+| `UNKNOWN` | There is not enough fresh, trusted data to say. | That nothing is wrong. |
+
+When ng-flood is not sure, it says `UNKNOWN`. It never guesses `NONE`. Rain
+flooding in towns, the sea and dam failures are not part of the forecast.
+
+### How far to trust it
+
+We tested `WATCH` on past forecasts for 101 riverside LGAs in 13 states, against
+news reports and satellite radar. The rival is a simple calendar that warns just
+as often, in the weeks that usually flood.
+
+![Bar chart. Flood weeks caught: 29% against 9% for a calendar in Kogi and Adamawa, 26% against 15% in 11 more states. Warnings that came true: 70% against 27%, and 40% against 28%](https://raw.githubusercontent.com/Adeniyikayodee/ng-flood/main/docs/results.png)
+
+- **Act on a warning with care.** How often it came true depends on the state.
+- **Don't rely on silence.** River warnings missed more than 7 in 10 flood weeks.
+
+| States | Warnings that came true, where we could check |
+| --- | --- |
+| Kogi, Adamawa | 53 of 76 |
+| Anambra, Bayelsa, Benue, Delta, Kwara, Nasarawa, Niger, Taraba | 124 of 315 |
+| Kebbi | 20 of 51, no better than a calendar |
+| Edo, Rivers | Too few to say |
+| All others | Not tested |
+
+`FORECAST` has not been tested, because Google's archive of past forecasts has
+no flood maps. Each `WATCH` and `NONE` carries its result in `track_record`. For
+the method and its weak points, see [how we test ng-flood](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md).
 
 ## Check many places
 
@@ -153,7 +164,7 @@ days are saved yet.
 
 ## How an answer is made
 
-![A coordinate is checked against Google's river forecasts on the same river and its flash flood forecasts, labelled with its state and LGA, given one of four answers, then rolled up into one row for each LGA](https://raw.githubusercontent.com/Adeniyikayodee/ng-flood/main/docs/flow.gif)
+![Animated map of a main river, a smaller river, their gauges and your place, showing what leads to each of the four answers](https://raw.githubusercontent.com/Adeniyikayodee/ng-flood/main/docs/flow.gif)
 
 Google measures rivers at **gauges**: real stations, and model points along
 the river. When a gauge forecasts a flood, it can publish a **flood map**, a
@@ -184,22 +195,24 @@ Then:
   `NONE`.
 - Anything else: `UNKNOWN`.
 
-A river forecast older than 48 hours is stale. Google marks some gauges as not yet
-checked against real measurements. Those can raise an alarm, but never give
-`NONE`. The 150 km, 48 hour and basin rules are a first guess, to be tested
-against real floods.
+A river forecast older than 48 hours is stale. Google marks some gauges as not
+yet checked against real measurements. Those can raise an alarm, but never give
+`NONE`. The 150 km, 48 hour and basin rules are a first guess that we have not
+tuned.
 
 ## From code or an AI assistant
 
 From Python:
 
 ```python
+import os
+
 from ng_flood import Client, Failure
 
-with Client(google_key) as client:
+with Client(os.environ["GOOGLE_FLOOD_API_KEY"]) as client:
     result = client.assess(7.8023, 6.7333)
 if not isinstance(result, Failure):
-    print(result.verdict, result.lga, result.gaps)
+    print(result.verdict, result.lga, result.track_record)
 ```
 
 As an MCP server, with one tool, `check_flood_forecast`:
@@ -234,13 +247,13 @@ column.
   ng-flood stops asking that service for the rest of the run.
 - If Google cannot be reached, every place still gets a line with the error and
   the time. The exit code is 1 when no place could be checked.
-- The decoders follow Google's published format but have not met a live
-  response yet. The API is behind a
-  [waitlist](https://developers.google.com/flood-forecasting).
+- ng-flood follows Google's published format but has not been run against the
+  live API yet.
 
 ## Keys
 
-- **Google:** join the waitlist, enable the Flood Forecasting API on your Cloud
+- **Google:** join the
+  [waitlist](https://developers.google.com/flood-forecasting), enable the Flood Forecasting API on your Cloud
   project, and create an API key.
 - **NIPOST**, only for postcodes: a free level 1 key from the
   [developer dashboard](https://dashboard.postcode.gov.ng). Set it as
@@ -254,17 +267,17 @@ uv run --group dev ruff check . && uv run --group dev mypy && uv run --group dev
 
 `scripts/basins.py`, `scripts/areas.py` and `scripts/rivers.py` rebuild the
 bundled basins, LGAs and main rivers.
-`uv run --with pillow scripts/record.py` re-records the gifs in `docs/`.
+`uv run --with pillow scripts/record.py` redraws the images in `docs/`.
 
 ## Research
 
-ng-flood is part of GRMI's research. GRMI makes and shares flood risk maps for
-communities in Nigeria. This project asks one question: can a global flood
+ng-flood is a research project by the
+[Geohazards Risk Mapping Initiative](https://www.georiskmap.org/about) (GRMI),
+which makes and shares flood risk maps for communities in Nigeria. It asks one question: can a global flood
 forecast become a warning a local responder can act on, place by place?
 
-It is research software. Only the `WATCH` rule has been tested against real
-floods, in 13 states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how.
-Findings, issues and field data are welcome.
+Findings, field data and
+[issues](https://github.com/Adeniyikayodee/ng-flood/issues) are welcome.
 
 ## Credits
 
@@ -275,7 +288,6 @@ Findings, issues and field data are welcome.
 - States and LGAs: OCHA COD-AB Nigeria, CC BY-IGO.
 - Postcodes: NIPOST.
 
-ng-flood is not linked to any of them, and it is not an official warning.
-Follow NEMA and NIHSA.
+ng-flood is not linked to any of them.
 
 MIT licensed.
