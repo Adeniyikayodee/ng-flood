@@ -77,6 +77,18 @@ alarm share. If not, the feature does not ship.
 On 2016 to 2022 the main river rule won: it caught 72% of flood weeks against the calendar's
 40%, with 30% false alarms against 55%. It is the rule to test.
 
+### Result, 2023 to October 2026
+
+| | Main river rule | Calendar |
+| --- | --- | --- |
+| Flood weeks caught, of 184 | 29% | 9% |
+| False alarms, where the outcome is known | 30% | 73% |
+
+It passes. But it misses 7 flood weeks in 10, and most of its lead comes from 2024. In 2025 it
+caught 6 of 71 and the calendar 13. A warning is worth acting on. No warning says little.
+
+This test is spent: any new rule needs seasons after October 2026.
+
 ## The rules to tune
 
 Each rule changes the answers. We replay the archive with each one changed and
