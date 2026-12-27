@@ -45,7 +45,7 @@ def test_a_snapshot_without_an_area_is_a_gap_not_a_call() -> None:
         found = offline.assess_many([(LAT, LNG)], NOW, snapshot)
     assert isinstance(found, list)
     assert isinstance(found[0], Assessment)
-    assert (found[0].verdict, found[0].gaps) == ("UNKNOWN", ("1 forecast area unavailable",))
+    assert (found[0].verdict, found[0].gaps) == ("WATCH", ("1 forecast area unavailable",))
 
 
 @pytest.mark.parametrize(

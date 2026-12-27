@@ -79,8 +79,8 @@ class Riverine:
 
 @dataclass(frozen=True, slots=True)
 class Watch:
-    """An elevated gauge with no inundation map holding the point: it has no map, or
-    the point is only inside the area Google alerts people in."""
+    """An elevated gauge on the point's river, or whose alert area holds the point, with
+    no inundation map that holds it."""
 
     gauge_id: str
     severity: str
@@ -226,9 +226,14 @@ def assess(
     known = sorted(km(s) for s in close if s.severity in _KNOWN and s.verified)
     unverified = sum(s.severity in _KNOWN and not s.verified for s in close)
     alerts = {s.gauge_id: pid for s in selection.statuses if (pid := _alert(s)) and inside(pid)}
-    blind = [s for s in close if s.severity in _SEVERITIES and not _areas(s)]
+    mapped = {hit.gauge_id for hit in hits}
+    raised = [s for s in close if s.severity in _SEVERITIES]
     risen = min(
-        [s for s in selection.statuses if s.gauge_id in alerts] + blind,
+        [
+            s
+            for s in [*(s for s in selection.statuses if s.gauge_id in alerts), *raised]
+            if s.gauge_id not in mapped
+        ],
         key=lambda s: (_SEVERITIES.index(s.severity), s.gauge_id not in alerts, km(s)),
         default=None,
     )
