@@ -21,15 +21,24 @@ Every place gets one of four answers.
 | Answer | What it means |
 | --- | --- |
 | `FORECAST` | A flood map covers this place. |
-| `WATCH` | A station on this river is forecast to run high, but no flood map covers this place. |
+| `WATCH` | The main river near this LGA is forecast to run high, but no flood map covers this place. |
 | `NONE` | The stations on this river are calm, and no flood map covers this place. |
 | `UNKNOWN` | There is not enough fresh, trusted data to say. |
 
 When ng-flood is not sure, it says `UNKNOWN`. It never guesses `NONE`.
 
-`NONE` does not mean safe. It means Google forecasts no river or flash flood
+`NONE` does not mean safe. In a test in Kogi and Adamawa, river warnings missed
+7 in 10 flood weeks. It means Google forecasts no river or flash flood
 here right now. Rain flooding in towns, the sea, and dam failures are not part
 of the forecast.
+
+### How far to trust it
+
+The `WATCH` rule was tested in 19 riverside LGAs in Kogi and Adamawa, on past
+forecasts from 2023 to October 2026. Of 76 warnings that could be checked, 53
+came true. It has not been tested in other states. Each `WATCH` and `NONE`
+says this in `track_record`. The method and its weak points are in
+[docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md).
 
 ## Try it
 
@@ -159,8 +168,10 @@ Then:
 - Inside a flood map: `FORECAST`.
 - Inside the wider area where Google sends phone alerts, but not a map:
   `WATCH`.
-- A raised gauge on the river, when no map covers the place: `WATCH`. A map
-  covers only the stretch near its gauge.
+- A raised gauge on the LGA's main river, when no map covers the place:
+  `WATCH`. If that gauge is not in the feed, any raised gauge on the river
+  counts.
+- A raised gauge only on a smaller or more distant river: `UNKNOWN`.
 - A fresh, verified gauge on the river, no raised gauge, and every map read:
   `NONE`.
 - Anything else: `UNKNOWN`.
@@ -233,7 +244,8 @@ column.
 uv run --group dev ruff check . && uv run --group dev mypy && uv run --group dev pytest
 ```
 
-`scripts/basins.py` and `scripts/areas.py` rebuild the bundled basins and LGAs.
+`scripts/basins.py`, `scripts/areas.py` and `scripts/rivers.py` rebuild the
+bundled basins, LGAs and main rivers.
 `uv run --with pillow scripts/record.py` re-records the gifs in `docs/`.
 
 ## Research
@@ -242,8 +254,8 @@ ng-flood is part of GRMI's research. GRMI makes and shares flood risk maps for
 communities in Nigeria. This project asks one question: can a global flood
 forecast become a warning a local responder can act on, place by place?
 
-It is research software. Its rules have not yet been tested against real
-floods. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how they will be.
+It is research software. Only the `WATCH` rule has been tested against real
+floods, in two states. [docs/validation.md](https://github.com/Adeniyikayodee/ng-flood/blob/main/docs/validation.md) says how they will be.
 Findings, issues and field data are welcome.
 
 ## Credits
@@ -251,6 +263,7 @@ Findings, issues and field data are welcome.
 - Flood forecasts: Google Flood Forecasting, CC BY 4.0.
 - River basins: HydroBASINS v1c, HydroSHEDS License. Lehner and Grill (2013),
   Hydrological Processes 27(15).
+- Past river forecasts: Google Runoff Reanalysis and Reforecast.
 - States and LGAs: OCHA COD-AB Nigeria, CC BY-IGO.
 - Postcodes: NIPOST.
 
