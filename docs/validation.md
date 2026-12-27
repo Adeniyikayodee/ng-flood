@@ -89,6 +89,22 @@ caught 6 of 71 and the calendar 13. A warning is worth acting on. No warning say
 
 This test is spent: any new rule needs seasons after October 2026.
 
+## The other Niger and Benue states
+
+Set before any score was seen. The same rule, labels and calendar, with nothing tuned again, in
+the 82 LGAs near a river of at least 1,000 m³/s in Anambra, Bayelsa, Benue, Delta, Edo, Kebbi,
+Kwara, Nasarawa, Niger, Rivers and Taraba. Imo has no such LGA.
+
+On 2023 to October 2026, all states together, the rule must:
+
+1. catch at least 10 points more flood weeks than the calendar;
+2. have a lower false alarm share;
+3. still catch more than the calendar when any one season is left out.
+
+If it passes, a state may quote the record only if at least 10 of its own warnings could be
+checked, and it beats the calendar there on both counts. If it fails, `WATCH` stays marked as
+untested outside Kogi and Adamawa, and the failure is reported.
+
 ## The rules to tune
 
 Each rule changes the answers. We replay the archive with each one changed and
