@@ -37,13 +37,14 @@ NO_DATA = 255
 
 areas = lgas(sys.argv[1:])
 shapes = [shapely.geometry.mapping(shape) for shape in areas["shape"]]
+AROUND = shapely.union_all(areas["shape"]).simplify(0.05).buffer(0.1).simplify(0.05)
 
 
 def passes(month: str) -> list[dict]:
     last = pd.Period(month).days_in_month
     query = {
         "collections": ["GFM"],
-        "intersects": shapely.geometry.mapping(shapely.box(*shapely.total_bounds(areas["shape"]))),
+        "intersects": shapely.geometry.mapping(AROUND),
         "datetime": f"{month}-01T00:00:00Z/{month}-{last}T23:59:59Z",
         "limit": 1000,
     }
